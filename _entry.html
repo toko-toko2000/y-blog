@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <title>%{ENTRY_TITLE}</title>
+  @include('/include/head.html')
+</head>
+
+<body class="antialiased text-gray-900">
+  <div x-data="{
+      openAside:false,
+      navigate(href){
+        this.openAside = false;
+        setTimeout(() => { window.location.href = href }, 220);
+      }
+    }" x-init="$watch('openAside', v => { if (v) $nextTick(() => $refs.firstField?.focus()) })"
+    @keydown.window.escape="openAside = false">
+
+
+    <!-- ヘッダー -->
+    <header class="bg-white shadow-sm">
+      <div class="mx-auto max-w-4xl px-4 h-14 flex items-center justify-center relative">
+        <a href="/index.html" class="text-lg sm:text-xl font-bold hover:text-sky-600">yamanaka blog</a>
+        <button type="button"
+          class="absolute right-4 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-9 w-9 rounded-md border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-500 md:hidden"
+          aria-label="メニューを開く" :aria-expanded="openAside" @click="openAside = true" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+
+    <!-- メイン -->
+    <main class="mx-auto max-w-4xl px-4 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+
+        <div class="max-w-full mx-auto md:max-w-xl md:col-span-8 md:mx-0" id="main-contents">
+
+
+          <!-- 記事内容 -->
+          <!-- BEGIN_MODULE Entry_Body id="news_body" -->
+          <!-- BEGIN notFound -->
+          <p>ただいまページを準備しております。もうしばらくお待ちください。</p>
+          <!-- END notFound -->
+          <nav class="w-full overflow-x-auto mb-4 not-prose" id="topicpath">
+            <ol class="inline-flex text-sm whitespace-nowrap gap-2 p-0">
+              <li><a href="%{HOME_URL}" class="hover:text-sky-600">HOME</a> / </li>
+              <li><a href="{url}" class="hover:text-sky-600">%{ROOT_CATEGORY_NAME}</a> / </li>
+              <li>%{ENTRY_TITLE}</li>
+            </ol>
+          </nav>
+          @include("/admin/action.html")
+          <!-- BEGIN entry:loop -->
+          @include("/admin/entry/revision-info.html")
+          <article class="prose prose-img:max-w-full max-w-full md:max-w-xl md:mx-0">
+            <!-- BEGIN title:veil -->
+            <h1 class="mb-3 entry-title">
+              {title}
+            </h1>
+            <!-- END title:veil -->
+            <div class="text-sm flex flex-wrap items-center gap-3 mt-0 mb-8 text-gray-600 not-prose">
+              <!-- BEGIN date:veil -->
+              <span>{date#Y}年{date#n}月{date#d}日</span>
+              <!-- END date:viel -->
+              <!-- BEGIN category:loop -->
+              <span><a href="{url}" class="font-bold hover:text-sky-600 hover:underline">{name}</a></span>
+              <!-- END category:loop -->
+              <!-- BEGIN tag:veil -->
+              <!-- BEGIN tag:loop -->
+              <span class="flex gap-2 text-gray-500">
+                <a href="{url}" class="hover:text-sky-600 hover:underline">#{name}</a>
+              </span>
+              <!-- END tag:loop -->
+              <!-- END tag:veil -->
+            </div>
+            <!-- BEGIN unit:veil -->
+            <div class="acms-entry">
+              <div class="acms-grid-r">
+                @include("/include/unit.html")
+              </div>
+            </div>
+            @include("/admin/entry/action.html")
+            <!-- END unit:veil -->
+          </article>
+          <!-- END entry:loop -->
+          <!-- END_MODULE Entry_Body -->
+
+
+          <hr class="my-8">
+
+
+          <!-- 関連記事 -->
+          <!-- BEGIN_MODULE Entry_TagRelational id="news_topic" -->
+          <section class="mt-12">
+            @include("/admin/module/setting.html")
+            <div class="acms-cssgrid acms-g-cols-1 acms-g-cols-md-3"></div>
+            <h3 class="text-lg font-semibold mb-4">関連記事</h3>
+            <p class="text-sm text-gray-600 mb-4">この記事のハッシュタグから関連する記事を表示しています。</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 not-prose">
+              <!-- BEGIN entry:loop -->
+              <div class="group">
+                <a href="{url}">
+                  <div class="overflow-hidden rounded aspect-4/3 relative">
+                    <!-- BEGIN_IF [{path}/nem] -->
+                    <img src="%{ROOT_DIR}{path}[resizeImg({x},{y})]" alt="{alt}"
+                      class="acms-img-responsive w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                      width="{x}" height="{y}" loading="lazy" decoding="async">
+                    <!-- ELSE -->
+                    <img src="/images/default/noimage.gif" alt="" class="acms-img-responsive" width="{x}" height="{y}"
+                      loading="lazy" decoding="async">
+                    <!-- END_IF -->
+                  </div>
+                  <p class="mt-2 line-clamp-2 group-hover:text-sky-600">{title}
+                  </p>
+                </a>
+              </div>
+              <!-- END entry:loop -->
+            </div>
+          </section>
+          <!-- END_MODULE Entry_TagRelational -->
+        </div>
+
+
+        <aside class="md:col-span-4 md:static md:h-auto md:w-auto md:translate-x-0 md:shadow-none md:bg-transparent
+                 fixed top-0 right-0 h-full w-80 bg-white shadow-xl transform translate-x-full md:transform-none
+                 transition-transform duration-200 ease-out z-40 p-5 overflow-y-auto"
+          :class="{'translate-x-0': openAside, 'translate-x-full': !openAside}" aria-label="サイドカラム"
+          x-trap.noscroll.inert="openAside" @click.prevent="
+            const a = $event.target.closest('a[href]');
+            if (a) navigate(a.href);
+          ">
+          <div class="md:hidden mb-4 flex justify-between items-center">
+            <h2 class="text-base font-semibold">メニュー</h2>
+            <button type="button"
+              class="inline-flex items-center justify-center h-9 w-9 rounded-md border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              aria-label="メニューを閉じる" @click="openAside = false">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+
+          <div id="system" class="bg-red-700 p-4">
+            <a href="https://www.a-blogcms.jp/" class="flex justify-center">
+              <img src="https://htmx.sampleple.com/images/ablogcms_logo.svg" style="width:80%;"
+                class="transition-transform duration-300 ease-out hover:scale-105">
+            </a>
+          </div>
+
+          <form action="" method="post" name="searchForm" class="mt-8 acms-form search-form" role="search"
+            aria-label="検索フォーム">
+            <div class="flex flex-nowrap">
+              <input x-ref="firstField" type="text" name="keyword" value="" placeholder="検索ワードを入力"
+                class="min-w-0 grow px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-gray-500">
+              <input type="hidden" name="bid" value="1">
+              <button type="submit" name="ACMS_POST_2GET"
+                class="w-15 shrink-0 whitespace-nowrap px-3 py-2 bg-gray-700 text-white rounded-r-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-700">
+                検索
+              </button>
+            </div>
+          </form>
+
+
+          <!-- カレンダー -->
+          <section class="mt-8">
+            <h2 class="text-xl font-bold mb-4">カレンダー</h2>
+
+            <!-- BEGIN_MODULE Calendar_Month -->
+            <div>
+              <div>
+
+                <h3 class="acms-text-center mb-2 text-center"><a href="{monthUrl}">{month}月</a></h3>
+                <ul class="acms-text-center acms-list-inline flex justify-between">
+                  <li><a href="{prevUrl}" class="acms-btn-flat" title="前の月へ">
+                      << </a>
+                  </li>
+                  <li><a href="{yearUrl}" class="acms-btn-flat" title="年間カレンダーへ">{year}</a></li>
+                  <li><a href="{nextUrl}" class="acms-btn-flat" title="次の月へ">>></a></li>
+                </ul>
+              </div>
+
+              <table class="acms-table acms-table-bordered mt-2 w-full text-center">
+                <thead>
+                  <tr class="acms-text-center">
+                    <!-- BEGIN weekLabel:loop -->
+                    <td>{label}</td>
+                    <!-- END weekLabel:loop -->
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <!-- BEGIN week:loop -->
+                  <tr class="acms-text-center">
+                    <!-- BEGIN day:loop -->
+                    <!-- BEGIN spacer -->
+                    <td></td>
+                    <!-- END spacer -->
+
+                    <!-- BEGIN none -->
+                    <td>{day}</td>
+                    <!-- END none -->
+
+                    <!-- BEGIN link -->
+                    <td class="success"><a href="{url}">{day}</a></td>
+                    <!-- END link -->
+                    <!-- END day:loop -->
+                  </tr>
+                  <!-- END week:loop -->
+                </tbody>
+              </table>
+            </div>
+            <!-- END_MODULE Calendar_Month -->
+          </section>
+
+
+          <!-- 最新記事 -->
+          <section class="mt-8" id="latest-news">
+            <h2 class="text-xl font-bold mb-4">最新記事</h2>
+            <!-- BEGIN_MODULE Entry_Summary id="news_new" -->
+            @include("/admin/module/setting.html")
+            <!-- BEGIN notFound -->
+            <p>ただいまページを準備しております。もうしばらくお待ちください。</p>
+            <!-- END notFound -->
+            <!-- BEGIN unit:loop -->
+            <!-- BEGIN entry:loop -->
+            <ul class="space-y-4">
+              <li class="mt-4">
+                <a href="{url}" class="flex gap-4 items-start group">
+                  <div class="shrink-0 w-16 aspect-square rounded overflow-hidden">
+                    <!-- BEGIN_IF [{path}/nem] -->
+                    <img src="%{ROOT_DIR}{path}[resizeImg({x}, {y})]" alt="{alt}"
+                      class="acms-img-responsive w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-110"
+                      width="{x}" height="{y}" loading="lazy" decoding="async">
+                    <!-- ELSE -->
+                    <!-- BEGIN noimage -->
+                    <img src="/images/default/noimage.gif" alt="" class="acms-img-responsive" width="{noImgX}"
+                      height="{noImgY}" loading="lazy" decoding="async">
+                    <!-- END noimage -->
+                    <!-- END_IF -->
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">{date#Y}年{date#n}月{date#d}日</p>
+                    <p class="no-underline group-hover:text-sky-600 hover:underline line-clamp-2">
+                      {title}</p>
+                  </div>
+                </a>
+              </li>
+            </ul>
+            <!-- END entry:loop -->
+            <!-- END unit:loop -->
+            <!-- END_MODULE Entry_Summary -->
+          </section>
+
+
+          <!-- カテゴリーリスト -->
+          <section class="mt-8" id="category-list">
+            <h2 class="text-xl font-bold mb-4">カテゴリー</h2>
+            <!-- BEGIN_MODULE Category_List id="news_category" -->
+            @include("/admin/module/setting.html")
+            <!-- BEGIN category:loop -->
+            <!-- BEGIN ul#front -->
+            <ul class="divide-y divide-gray-200">
+              <!-- END ul#front -->
+              <!-- BEGIN li#front -->
+              <li class="flex justify-between items-center py-2">
+                <!-- END li#front -->
+                <!-- BEGIN category:veil -->
+                <a href="{url}" class="no-underline hover:text-sky-600 hover:underline">{name}</a>
+                <!-- BEGIN amount:veil -->
+                <span
+                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-800">
+                  {amount}
+                </span>
+                <!-- END amount:veil -->
+                <!-- END category:veil -->
+                <!-- BEGIN li#rear -->
+              </li>
+              <!-- END li#rear -->
+              <!-- BEGIN ul#rear -->
+            </ul>
+            <!-- END ul#rear -->
+            <!-- END category:loop -->
+            <!-- END_MODULE Category_List -->
+          </section>
+
+
+
+          <!-- アーカイブ -->
+          <section class="mt-8" id="archives-list">
+            <h2 class="text-xl font-bold mb-4">アーカイブ</h2>
+            <!-- BEGIN_MODULE Entry_ArchiveList id="news_archive" -->
+            @include("/admin/module/setting.html")
+            <ul class="divide-y divide-gray-200">
+              <!-- BEGIN archive:loop -->
+              <li class="flex justify-between items-center py-2">
+                <a href="{url}" class="no-underline hover:text-sky-600 hover:underline">{date#Y}年 {date#n}月</a>
+                <span
+                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-800">{amount}</span>
+              </li>
+              <!-- END archive:loop -->
+            </ul>
+            <!-- END_MODULE Entry_ArchiveList -->
+          </section>
+
+
+
+          <!-- ハッシュタグ -->
+          <section class="mt-8" id="tag-cloud">
+            <h2 class="text-xl font-bold mb-4">ハッシュタグ</h2>
+            <!-- BEGIN_MODULE Tag_Cloud id="news_tag" -->
+            @include("/admin/module/setting.html")
+            <div class="flex flex-wrap gap-2 items-center text-sm">
+              <!-- BEGIN tag:loop -->
+              <span class="tagSize:{lavel}">
+                <a href="{url}" class="no-underline hover:text-sky-600 hover:underline">#{name}</a>
+              </span>
+              <!-- END tag:loop -->
+            </div>
+            <!-- END_MODULE Tag_Cloud -->
+          </section>
+        </aside>
+
+        <template x-teleport="body">
+          <div class="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-30 md:hidden" x-show="openAside"
+            x-transition.opacity @click="openAside = false" aria-hidden="true"></div>
+        </template>
+      </div>
+    </main>
+
+    <div class="h-14"></div>
+    <footer class="bg-gray-900 text-gray-100 mt-12 fixed w-full bottom-0 z-50">
+      <div class="mx-auto max-w-4xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <aside class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 1000 1000" class="">
+            <path fill="#fff" stroke-width="0"
+              d="m500.03,0C223.85,0,0,223.9,0,499.96s223.85,500.04,500.03,500.04,499.97-223.87,499.97-500.04S776.15,0,500.03,0Zm181.14,679.73c-63.89,79.66-147.67,95.34-214.73,91.16-88-5.49-181.72-84.27-185.41-166.56-2.92-64.93,29.85-155.88,153.55-167.68,31.13-2.95,66.43,6.33,72.72,39.85,6.21,33.3-24.98,51.78-42,53.1-58.94,4.56-81.9,35.45-75.33,74.74,6.26,37.69,50,55.43,90.09,56.58,37.7,1.03,97.77-16.18,127.85-61.93,57.5-87.51,26.18-163.59-6.52-200.25-45.93-51.47-109.58-82.18-217.12-32.18-25.54,11.9-51.3,9.98-71.24-6.27-11.46-9.4-19.28-31.17-14.39-49.51,4.19-15.73,12.73-30.7,39.53-45.44,135.98-74.98,266.52-24.15,335.59,51.32,75.94,83.05,111.5,233.4,7.41,363.08Z" />
+          </svg>
+          <p>Copyright © 2025 - All right reserved</p>
+        </aside>
+        <nav class="flex gap-4">
+          <a href="https://x.com/tktk200000" aria-label="X (formerly Twitter)" class="hover:opacity-80 text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+              <path fill="currentColor"
+                d="M13.317 10.774 20.361 3h-1.67l-6.117 6.75L7.806 3H2l7.39 10.534L2 21h1.67l6.457-7.123L16.194 21H22M4.914 4.172h2.176L19.085 19.83h-2.176" />
+            </svg>
+          </a>
+          <a href="https://github.com/toko-toko2000" aria-label="GitHub" class="hover:opacity-80 text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+              <path fill="currentColor"
+                d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.387.6.113.82-.262.82-.577 0-.285-.011-1.04-.016-2.042-3.338.726-4.042-1.61-4.042-1.61-.546-1.387-1.335-1.757-1.335-1.757-1.09-.744.083-.729.083-.729 1.205.085 1.84 1.238 1.84 1.238 1.07 1.834 2.809 1.304 3.495.997.108-.775.418-1.304.76-1.604-2.665-.303-5.466-1.335-5.466-5.931 0-1.31.468-2.381 1.236-3.221-.124-.303-.536-1.523.116-3.176 0 0 1.008-.322 3.301 1.23a11.516 11.516 0 0 1 3-.404c1.018.005 2.043.138 3 .404 2.29-1.553 3.296-1.23 3.296-1.23.654 1.653.242 2.873.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.805 5.625-5.479 5.921.43.37.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .319.216.694.825.576C20.565 22.092 24 17.592 24 12.297 24 5.67 18.627.297 12 .297" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+</body>
+
+</html>
